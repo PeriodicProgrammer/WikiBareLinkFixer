@@ -1,6 +1,8 @@
 import requests
 from pubmed import *
 from youtube import *
+from doi import *
+from googleBooks import *
 from general import *
 
 
@@ -9,8 +11,10 @@ def get_citation_data(url):
     try:
         if is_pmc(url):
             fields = get_pmd(url)
-        if is_youtube(url):
+        elif is_youtube(url):
             fields = get_youtube(url)
+        elif is_doi(url):
+            fields = get_crossref(url)
         else:
             fields = get_web_metadata(url)
     except requests.exceptions.HTTPError as error:
@@ -23,5 +27,5 @@ def get_citation_data(url):
 
 
 print(get_citation_data(
-    r"https://www.sciencedirect.com/science/article/pii/S0003267024006159?via%3Dihub"
+    r"https://www.google.co.uk/books/edition/The_War_of_the_Worlds_Illustrated/AARbzgEACAAJ?hl=en"
 ))
