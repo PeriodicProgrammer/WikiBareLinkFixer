@@ -1,40 +1,58 @@
 import requests
-import re
 from urllib.parse import urlparse
+
 from config import HEADER
-from urllib.parse import urlparse, unquote, quote
 from API_keys import guardian_key
 
 def is_news(url):
-    return is_guardian()
+    return is_guardian(url)
+
 def get_news(url):
     if is_guardian(url):
         return get_guardian(url)
 
-
-
 def is_guardian(url):
     parsed = urlparse(url)
-    if parsed.hostname not in {
-        "www.theguardian.com"
-    }:
-        return False
-    return True
-def get_guardian(url):
-    api = "content.guardianapis.com/"
 
-    search = url.replace("www.theguardian.com/", api)
+    return (
+        parsed.scheme in {"http", "https"}
+        and parsed.hostname in {
+            "theguardian.com",
+            "www.theguardian.com"
+        }
+    )
+
+
+def get_guardian(url):
+    if not is_guardian(url):
+        return None
+
+    parsed = urlparse(url)
+
+    api_url = (
+        "https://content.guardianapis.com"
+        + parsed.path
+    )
+
     response = requests.get(
-        search,
-        params={"api-key": guardian_key},
+        api_url,
+        params={
+            "api-key": guardian_key,
+            "show-fields": "headline,byline"
+        },
         headers=HEADER,
         timeout=15
     )
-    response.raise_for_status()
-    content = response.json()["response"]["content"]
 
-    print(content)
+    response.raise_for_status()
+
+    content = response.json()["response"]["content"]
+    fields = content.get("fields", {})
+
     return {
+        "title": fields.get("headline") or content.get("webTitle"),
+        "publisher": "The Guardian",
+        "author": fields.get("byline").split(" and "),
         "pub_date": content.get("webPublicationDate"),
-        "title": content.get("webTitle")
+        "url": url
     }
