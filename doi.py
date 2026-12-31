@@ -36,7 +36,7 @@ def get_crossref(url):
 
     response = requests.get(
         api,
-        headers={HEADER},
+        headers=HEADER,
         timeout=15
     )
 
