@@ -3,6 +3,7 @@ from pubmed import *
 from youtube import *
 from doi import *
 from socialMedia import *
+from news import *
 from general import *
 
 
@@ -17,6 +18,8 @@ def get_citation_data(url):
             fields = get_crossref(url)
         elif is_social_media(url):
             fields = get_social_metadata(url)
+        elif is_news(url):
+            fields = get_news(url)
         else:
             fields = get_web_metadata(url)
     except requests.exceptions.HTTPError as error:
