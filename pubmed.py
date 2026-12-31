@@ -1,7 +1,7 @@
 import requests
 import re
 from urllib.parse import urlparse
-
+from config import HEADER
 
 def is_pmc(url):
     parsed = urlparse(url)
@@ -31,6 +31,7 @@ def get_pmc_metadata(url):
             "format": "json",
             "resultType": "core"
         },
+        headers=HEADER,
         timeout=10
     )
 

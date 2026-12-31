@@ -1,6 +1,6 @@
 import requests
 from urllib.parse import urlparse
-
+from config import HEADER
 
 def is_youtube(url):
     hostname = urlparse(url).hostname
@@ -20,6 +20,7 @@ def get_youtube(url):
             "url": url,
             "format": "json"
         },
+        headers=HEADER,
         timeout=15
     )
 
