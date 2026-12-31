@@ -7,7 +7,7 @@ site = pywikibot.Site("en", "wikipedia")
 site.login()
 
 query = r"insource:/\<ref\>https?\:\/\/[^\<\s]+\<\/ref\>/"
-results = site.search(query, total=10)
+results = site.search(query, total=25)
 
 pattern = re.compile(
     r"<ref>(https?://[^<\s]+)</ref>",

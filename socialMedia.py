@@ -15,7 +15,6 @@ SOCIAL_DOMAINS = {
     "redd.it": "reddit",
     "instagram.com": "instagram",
     "facebook.com": "facebook",
-    "tiktok.com": "tiktok",
     "threads.net": "threads"
 }
 

@@ -54,5 +54,5 @@ def get_guardian(url):
         "publisher": "The Guardian",
         "author": fields.get("byline").split(" and "),
         "pub_date": content.get("webPublicationDate"),
-        "url": url
+        "url": url,
     }

@@ -3,20 +3,32 @@ import re
 from urllib.parse import urlparse, unquote, quote
 from config import HEADER 
 
+import re
+from urllib.parse import urlparse, unquote
+
+DOI_PATTERN = re.compile(
+    r"10\.\d{4,9}/[^\s?#]+",
+    re.IGNORECASE
+)
+
+
 def get_doi(url):
     parsed = urlparse(url)
-    if parsed.hostname not in {
-        "doi.org",
-        "dx.doi.org"
-    }:
+
+    if parsed.scheme not in {"http", "https"}:
         return None
 
-    doi = unquote(parsed.path.lstrip("/"))
+    path = unquote(parsed.path)
 
-    if not re.match(r"^10\.\d{4,9}/\S+$", doi):
+    match = DOI_PATTERN.search(path)
+
+    if not match:
         return None
 
-    return doi
+    doi = match.group(0)
+
+    return doi.rstrip(".,;")
+
 
 
 def is_doi(url):
