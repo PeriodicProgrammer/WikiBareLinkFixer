@@ -1,24 +1,19 @@
 import requests
 import json
 from bs4 import BeautifulSoup
-
-
-HEADERS = {
-    "User-Agent": "Citation gatherer"
-}
+from config import HEADER
 
 
 def get_web_metadata(url):
     response = requests.get(
         url,
-        headers=HEADERS,
+        headers=HEADER,
         timeout=15
     )
 
     response.raise_for_status()
 
     soup = BeautifulSoup(response.text, "html.parser")
-
     def get_meta(*names):
         for name in names:
             for attr in ("name", "property"):

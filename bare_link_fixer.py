@@ -2,6 +2,7 @@ import requests
 from pubmed import *
 from youtube import *
 from doi import *
+from socialMedia import *
 from general import *
 
 
@@ -14,6 +15,8 @@ def get_citation_data(url):
             fields = get_youtube(url)
         elif is_doi(url):
             fields = get_crossref(url)
+        elif is_social_media(url):
+            fields = get_social_metadata(url)
         else:
             fields = get_web_metadata(url)
     except requests.exceptions.HTTPError as error:
@@ -25,6 +28,3 @@ def get_citation_data(url):
     return fields
 
 
-print(get_citation_data(
-    r"https://www.google.co.uk/books/edition/The_War_of_the_Worlds_Illustrated/AARbzgEACAAJ?hl=en"
-))

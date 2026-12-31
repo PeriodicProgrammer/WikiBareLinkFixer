@@ -1,0 +1,1 @@
+HEADER = {'User-Agent': "MetadataGatherer (https://github.com/PeriodicProgrammer/WikiBareLinkFixer)"}

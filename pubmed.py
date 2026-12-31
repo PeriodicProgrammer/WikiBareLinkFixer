@@ -49,6 +49,7 @@ def get_pmc_metadata(url):
 def get_pmd(url):
     fields = {}
     data = get_pmc_metadata(url)
+    #print(data)
     fields["title"] = data.get("title")
     fields["publisher"] = (
         data.get("journalInfo", {})

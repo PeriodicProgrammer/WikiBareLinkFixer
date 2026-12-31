@@ -1,11 +1,10 @@
 import requests
 import re
 from urllib.parse import urlparse, unquote, quote
-
+from config import HEADER 
 
 def get_doi(url):
     parsed = urlparse(url)
-
     if parsed.hostname not in {
         "doi.org",
         "dx.doi.org"
@@ -37,12 +36,7 @@ def get_crossref(url):
 
     response = requests.get(
         api,
-        headers={
-            "User-Agent": (
-                "WikiBareLinkFixer/0.1 "
-                "(mailto:your-email@example.com)"
-            )
-        },
+        headers={HEADER},
         timeout=15
     )
 
