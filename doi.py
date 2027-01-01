@@ -1,15 +1,11 @@
 import requests
 import re
 from urllib.parse import urlparse, unquote, quote
-from config import HEADER 
+from config import HEADER
 import data as d
-import re
-from urllib.parse import urlparse, unquote
 
-DOI_PATTERN = re.compile(
-    r"10\.\d{4,9}/[^\s?#]+",
-    re.IGNORECASE
-)
+DOI_PATTERN = re.compile(r"10\.\d{4,9}/[^\s?#]+", re.IGNORECASE)
+
 
 def get_doi(url):
     parsed = urlparse(url)
@@ -22,33 +18,23 @@ def get_doi(url):
     doi = match.group(0)
     return doi.rstrip(".,;")
 
+
 def is_doi(url):
     return get_doi(url) is not None
+
 
 def get_crossref(url):
     doi = get_doi(url)
     print(doi)
     if not doi:
         raise ValueError("Invalid DOI URL")
-    api = (
-        "https://api.crossref.org/works/"
-        + quote(doi, safe="/")
-    )
-    response = requests.get(
-        api,
-        headers=HEADER,
-        timeout=15
-    )
+    api = "https://api.crossref.org/works/" + quote(doi, safe="/")
+    response = requests.get(api, headers=HEADER, timeout=15)
     response.raise_for_status()
     data = response.json()["message"]
     authors = []
     for author in data.get("author", []):
-        name = " ".join(
-            filter(None, [
-                author.get("given"),
-                author.get("family")
-            ])
-        )
+        name = " ".join(filter(None, [author.get("given"), author.get("family")]))
         if name:
             authors.append(name)
     published = data.get("published", {})
@@ -71,14 +57,12 @@ def get_crossref(url):
         "author": d.authors(authors),
         "pub_date": d.date(pub_date),
         "doi": d.doi(data.get("DOI")),
-        "journal": (
-            data.get("container-title") or [None]
-        )[0],
+        "journal": (data.get("container-title") or [None])[0],
         "vol": data.get("volume"),
         "issue": data.get("issue"),
         "pages": data.get("page"),
         "url": d.url(url),
-        "type": "doi"
+        "type": "doi",
     }
 
     return fields
