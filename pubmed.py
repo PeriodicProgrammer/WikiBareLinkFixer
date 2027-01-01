@@ -4,14 +4,11 @@ from urllib.parse import urlparse
 from config import HEADER
 import data as d
 
+
 def is_pmc(url):
     parsed = urlparse(url)
-    return (
-        parsed.hostname in {"www.ncbi.nlm.nih.gov", "pmc.ncbi.nlm.nih.gov"}
-        and (
-            parsed.path.startswith("/pmc/articles/")
-            or parsed.path.startswith("/articles/")
-        )
+    return parsed.hostname in {"www.ncbi.nlm.nih.gov", "pmc.ncbi.nlm.nih.gov"} and (
+        parsed.path.startswith("/pmc/articles/") or parsed.path.startswith("/articles/")
     )
 
 
@@ -27,13 +24,9 @@ def get_pmc_metadata(url):
 
     response = requests.get(
         api,
-        params={
-            "query": f"PMCID:{pmc_id}",
-            "format": "json",
-            "resultType": "core"
-        },
+        params={"query": f"PMCID:{pmc_id}", "format": "json", "resultType": "core"},
         headers=HEADER,
-        timeout=10
+        timeout=10,
     )
 
     response.raise_for_status()
@@ -42,26 +35,26 @@ def get_pmc_metadata(url):
     results = data.get("resultList", {}).get("result", [])
 
     if not results:
-        raise ValueError(
-            f"No article found for {pmc_id}. "
-            f"API response: {data}"
-        )
+        raise ValueError(f"No article found for {pmc_id}. " f"API response: {data}")
 
     return results[0]
+
+
 def get_pmd(url):
     fields = {}
     data = get_pmc_metadata(url)
-    #print(data)
+    # print(data)
+    fields["url"] = d.url(url)
     fields["title"] = d.title(data.get("title"))
     fields["publisher"] = d.publisher(
-        data.get("journalInfo", {})
-            .get("journal", {})
-            .get("title")
+        data.get("journalInfo", {}).get("journal", {}).get("title")
     )
-    fields["author"] = d.authors([
-        author.get("fullName")
-        for author in data.get("authorList", {}).get("author", [])
-    ])
+    fields["author"] = d.authors(
+        [
+            author.get("fullName")
+            for author in data.get("authorList", {}).get("author", [])
+        ]
+    )
     fields["pub_date"] = d.date(data.get("firstPublicationDate"))
     fields["doi"] = d.doi(data.get("doi"))
     fields["open"] = data.get("isOpenAccess")
