@@ -6,6 +6,7 @@ from socialMedia import *
 from news import *
 from archive import *
 from general import *
+from zotero import *
 class data:
     def __init__(self, title, url, authors=None, pubDate=None):
         self.title = title
@@ -15,6 +16,7 @@ class data:
 
 def get_citation_data(url, attempt=0):
     fields = {}
+    fields2 = get_zotero(url)
     try:
         if is_pmc(url):
             fields = get_pmd(url)
@@ -30,6 +32,8 @@ def get_citation_data(url, attempt=0):
             fields = get_crossref(url)
         else:
             fields = get_web_metadata(url)
+        if fields == {}:
+            raise Exception("No content returned")
     except requests.exceptions.HTTPError as error:
         if error.response.status_code == 403:
             return {
@@ -38,6 +42,4 @@ def get_citation_data(url, attempt=0):
             }
         print(error.response.status_code)
         
-    return fields
-
-
+    return (fields, fields2)

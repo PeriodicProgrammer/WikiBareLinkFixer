@@ -2,7 +2,7 @@ import requests
 import json
 from bs4 import BeautifulSoup
 from config import HEADER
-
+import data as d
 
 def get_web_metadata(url):
     response = requests.get(
@@ -56,7 +56,7 @@ def get_web_metadata(url):
 
     fields = {}
 
-    fields["title"] = (
+    fields["title"] = d.title(
         get_meta(
             "og:title",
             "twitter:title",
@@ -70,7 +70,7 @@ def get_web_metadata(url):
         )
     )
 
-    fields["publisher"] = (
+    fields["publisher"] = d.publisher(
         get_meta(
             "og:site_name",
             "application-name"
@@ -93,7 +93,7 @@ def get_web_metadata(url):
             for a in author
         ]
 
-    fields["author"] = (
+    fields["author"] = d.authors(
         get_meta(
             "author",
             "article:author",
@@ -102,7 +102,7 @@ def get_web_metadata(url):
         or author
     )
 
-    fields["pub_date"] = (
+    fields["pub_date"] = d.date(
         get_meta(
             "article:published_time",
             "datePublished",
@@ -112,11 +112,11 @@ def get_web_metadata(url):
         or jsonld.get("datePublished")
     )
 
-    fields["lang"] = (
+    fields["lang"] = d.lang(
         soup.html.get("lang")
         if soup.html else None
     )
 
-    fields["url"] = url
-
+    fields["url"] = d.url(url)
+    fields["type"] = "unknown"
     return fields

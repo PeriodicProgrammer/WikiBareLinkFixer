@@ -1,8 +1,8 @@
 import requests
 from urllib.parse import urlparse
-
 from config import HEADER
 from API_keys import guardian_key
+import data as d
 
 def is_news(url):
     return is_guardian(url)
@@ -50,9 +50,10 @@ def get_guardian(url):
     fields = content.get("fields", {})
 
     return {
-        "title": fields.get("headline") or content.get("webTitle"),
-        "publisher": "The Guardian",
-        "author": fields.get("byline").split(" and "),
-        "pub_date": content.get("webPublicationDate"),
-        "url": url,
+        "title": d.title(fields.get("headline") or content.get("webTitle")),
+        "publisher": d.publisher("The Guardian"),
+        "author": d.authors(fields.get("byline")),
+        "pub_date": d.date(content.get("webPublicationDate")),
+        "url": d.url(url),
+        "type": "news",
     }

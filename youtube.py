@@ -1,6 +1,7 @@
 import requests
 from urllib.parse import urlparse
 from config import HEADER
+import data as d
 
 def is_youtube(url):
     hostname = urlparse(url).hostname
@@ -28,8 +29,9 @@ def get_youtube(url):
     data = response.json()
 
     return {
-        "title": data.get("title"),
-        "publisher": "YouTube",
-        "author": data.get("author_name"),
-        "url": url
+        "title": d.title(data.get("title")),
+        "publisher": d.publisher("YouTube"),
+        "author": d.authors(data.get("author_name")),
+        "url": d.url(url),
+        "type": "video"
     }

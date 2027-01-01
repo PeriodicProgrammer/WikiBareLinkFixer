@@ -2,6 +2,8 @@ import pywikibot
 import re
 import bare_link_fixer
 import requests
+import datetime
+import time
 
 site = pywikibot.Site("en", "wikipedia")
 site.login()
@@ -13,7 +15,7 @@ pattern = re.compile(
     r"<ref>(https?://[^<\s]+)</ref>",
     re.IGNORECASE
 )
-
+start = datetime.datetime.now()
 with open("log.txt", "w", encoding="utf-8") as f:
     for page in results:
         matches = pattern.findall(page.text)
@@ -27,7 +29,7 @@ with open("log.txt", "w", encoding="utf-8") as f:
         for url in matches:
             print(url)
             f.write(f"{url}\n")
-
+            start = datetime.datetime.now()
             try:
                 result = bare_link_fixer.get_citation_data(url)
                 f.write(f"\t{result}\n")
@@ -43,5 +45,7 @@ with open("log.txt", "w", encoding="utf-8") as f:
             except Exception as e:
                 print(f"ERROR: {url}: {e}")
                 f.write(f"\tERROR: {e}\n")
-
+            elapsed = datetime.datetime.now()-start
+            if elapsed < datetime.timedelta(seconds=1):
+                time.sleep(1-elapsed.seconds)
         f.flush()

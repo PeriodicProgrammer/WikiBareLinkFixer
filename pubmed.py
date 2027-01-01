@@ -2,6 +2,7 @@ import requests
 import re
 from urllib.parse import urlparse
 from config import HEADER
+import data as d
 
 def is_pmc(url):
     parsed = urlparse(url)
@@ -51,21 +52,20 @@ def get_pmd(url):
     fields = {}
     data = get_pmc_metadata(url)
     #print(data)
-    fields["title"] = data.get("title")
-    fields["publisher"] = (
+    fields["title"] = d.title(data.get("title"))
+    fields["publisher"] = d.publisher(
         data.get("journalInfo", {})
             .get("journal", {})
             .get("title")
     )
-    fields["author"] = [
+    fields["author"] = d.authors([
         author.get("fullName")
         for author in data.get("authorList", {}).get("author", [])
-    ]
-    fields["year"] = data.get("pubYear")
-    fields["pub_date"] = data.get("firstPublicationDate")
-    fields["doi"] = data.get("doi")
+    ])
+    fields["pub_date"] = d.date(data.get("firstPublicationDate"))
+    fields["doi"] = d.doi(data.get("doi"))
     fields["open"] = data.get("isOpenAccess")
-    fields["lang"] = data.get("language")
+    fields["lang"] = d.lang(data.get("language"))
     fields["pmid"] = data.get("pmid")
     fields["pmc"] = data.get("pmcid")
     fields["pages"] = data.get("pageInfo")
@@ -73,5 +73,5 @@ def get_pmd(url):
     fields["vol"] = journalInfo.get("volume")
     fields["issue"] = journalInfo.get("issue")
     fields["journal"] = journalInfo.get("journal", {}).get("title")
-
+    fields["type"] = "pubmed"
     return fields
