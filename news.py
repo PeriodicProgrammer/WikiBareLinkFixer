@@ -4,23 +4,23 @@ from config import HEADER
 from API_keys import guardian_key
 import data as d
 
+
 def is_news(url):
     return is_guardian(url)
+
 
 def get_news(url):
     if is_guardian(url):
         return get_guardian(url)
 
+
 def is_guardian(url):
     parsed = urlparse(url)
 
-    return (
-        parsed.scheme in {"http", "https"}
-        and parsed.hostname in {
-            "theguardian.com",
-            "www.theguardian.com"
-        }
-    )
+    return parsed.scheme in {"http", "https"} and parsed.hostname in {
+        "theguardian.com",
+        "www.theguardian.com",
+    }
 
 
 def get_guardian(url):
@@ -29,19 +29,13 @@ def get_guardian(url):
 
     parsed = urlparse(url)
 
-    api_url = (
-        "https://content.guardianapis.com"
-        + parsed.path
-    )
+    api_url = "https://content.guardianapis.com" + parsed.path
 
     response = requests.get(
         api_url,
-        params={
-            "api-key": guardian_key,
-            "show-fields": "headline,byline"
-        },
+        params={"api-key": guardian_key, "show-fields": "headline,byline"},
         headers=HEADER,
-        timeout=15
+        timeout=15,
     )
 
     response.raise_for_status()
