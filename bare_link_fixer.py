@@ -4,6 +4,7 @@ from youtube import *
 from doi import *
 from socialMedia import *
 from news import *
+from archive import *
 from general import *
 class data:
     def __init__(self, title, url, authors=None, pubDate=None):
@@ -17,6 +18,8 @@ def get_citation_data(url, attempt=0):
     try:
         if is_pmc(url):
             fields = get_pmd(url)
+        elif is_archive(url):
+            fields = get_archive(url)
         elif is_youtube(url):
             fields = get_youtube(url)
         elif is_social_media(url):
