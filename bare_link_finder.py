@@ -4,6 +4,9 @@ import bare_link_fixer
 import requests
 import time
 
+from data_logger import logger as base_logger
+logger = base_logger.getChild("fixer")
+
 site = pywikibot.Site("en", "wikipedia")
 site.login()
 
@@ -11,36 +14,33 @@ query = r"insource:/\<ref\>https?\:\/\/[^\<\s]+\<\/ref\>/"
 results = site.search(query, total=25)
 
 pattern = re.compile(r"<ref>(https?://[^<\s]+)</ref>", re.IGNORECASE)
-with open("log.txt", "w", encoding="utf-8") as f:
-    for page in results:
-        matches = pattern.findall(page.text)
 
-        if not matches:
-            continue
+for page in results:
+    matches = pattern.findall(page.text)
 
-        print(f"\nPage: {page.title()}")
-        f.write(f"\nPage: {page.title()}\n")
+    if not matches:
+        continue
 
-        for url in matches:
-            print(url)
-            f.write(f"{url}\n")
-            start = time.monotonic()
-            try:
-                result = bare_link_fixer.get_citation_data(url)
-                f.write(f"\t{result}\n")
+    print(f"\nPage: {page.title()}")
+    logger.debug(f"Page: {page.title()}")
+    for url in matches:
+        print(url)
+        logger.debug(f"{url}")
+        start = time.monotonic()
+        try:
+            result = bare_link_fixer.get_citation_data(url)
+            logger.debug(f"{result}")
 
-            except requests.exceptions.Timeout:
-                print(f"TIMEOUT: {url}")
-                f.write("\tTIMEOUT\n")
+        except requests.exceptions.Timeout:
+            print(f"TIMEOUT: {url}")
+            logger.error(f"TIMEOUT {url}")
 
-            except requests.exceptions.RequestException as e:
-                print(f"REQUEST ERROR: {url}: {e}")
-                f.write(f"\tREQUEST ERROR: {e}\n")
-
-            except Exception as e:
-                print(f"ERROR: {url}: {e}")
-                f.write(f"\tERROR: {e}\n")
-            elapsed = time.monotonic() - start
-            if elapsed < 1:
-                time.sleep(1 - elapsed)
-        f.flush()
+        except requests.exceptions.RequestException as e:
+            print(f"REQUEST ERROR: {url}: {e}")
+            logger.error(f"REQUEST ERROR: {e}")
+        except Exception as e:
+            print(f"ERROR: {url}: {e}")
+            logger.error(f"{str(e)}")
+        elapsed = time.monotonic() - start
+        if elapsed < 1:
+            time.sleep(1 - elapsed)

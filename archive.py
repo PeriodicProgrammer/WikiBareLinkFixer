@@ -45,9 +45,7 @@ def get_internet_archive(url):
         "type": "archive",
     }
     if "page" in split_url:
-        index = split_url.index("page")+1
-        if index<len(split_url):
-            fields["page"] = split_url[index]
+        fields["page"] = split_url[split_url.index("page") + 1]
     return fields
 
 

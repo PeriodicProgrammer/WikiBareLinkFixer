@@ -3,12 +3,14 @@ class title:
     def __init__(self, val):
         self.val = val
     def __repr__(self):
-        return f"Title: {self.val}"
+        return str(self)
+    def __str__(self):
+        return self.val or "None"
 class publisher:
     def __init__(self, val):
         self.val = val
     def __repr__(self):
-        return f"Publisher: {self.val}"
+        return f"{self.val}"
 class author_name:
     def __init__(self, first, last):
         self.first = first
@@ -19,18 +21,20 @@ class authors:
     def __init__(self, people):
         self.people = people
     def __repr__(self):
-        return f"Authors: {self.people}"
+        return f"{self.people}"
 class url:
     def __init__(self, val):
         self.val = val
     def __repr__(self):
-        return f"URL: {self.val}"
+        return f"{self.val}"
 class date:
     def __init__(self, val):
         if val is None:
             self.val = None
         elif re.fullmatch(r"\d{1,2}/\d{1,2}/\d+", val):
             self.val = val
+        elif re.fullmatch(r"\d{4}/\d{1,2}/\d{1,2}", val):
+            self.val = val.replace("/", "-")
         elif re.match(r"\d+-\d{1,2}-\d{1,2}T", val):
             self.val = val.split("T")[0]
         elif re.fullmatch(r"\d+-\d{1,2}-\d{1,2} \d{1,2}:\d{1,2}:\d{1,2}", val):
@@ -45,7 +49,7 @@ class lang:
             code = code.lower()
         self.val = lang_codes.get(code, code)
     def __repr__(self):
-        return f"Lang: {self.val}"
+        return f"{self.val}"
 class doi:
     def __init__(self, val):
         self.val = val

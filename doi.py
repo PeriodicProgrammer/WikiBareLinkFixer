@@ -25,7 +25,6 @@ def is_doi(url):
 
 def get_crossref(url):
     doi = get_doi(url)
-    print(doi)
     if not doi:
         raise ValueError("Invalid DOI URL")
     api = "https://api.crossref.org/works/" + quote(doi, safe="/")
